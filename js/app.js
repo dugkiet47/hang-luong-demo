@@ -178,35 +178,51 @@ function updateRail() {
 main.addEventListener('scroll', updateRail, { capture: true, passive: true });
 window.addEventListener('resize', updateRail);
 
-let stepsRun = 0;
+const stepPace = 0.7;
+const canPin = motion && CSS.supports('overflow-x', 'clip');
+let stepsPin = null;
+let pinnedWidth = 0;
 function pinSteps() {
   const section = main.querySelector('.route');
+  stepsPin = null;
   if (!section) return;
   const stick = section.firstElementChild;
   const rail = section.querySelector('.reels-rail');
-  section.classList.remove('pinned');
-  section.style.height = '';
-  rail.style.transform = '';
-  const room = window.innerHeight - header.offsetHeight;
-  if (!motion || window.innerWidth <= 820 || stick.offsetHeight > room) { updateRail(); return; }
+  const cards = [...rail.children];
+  section.classList.toggle('pinned', canPin);
+  const room = window.innerHeight - header.offsetHeight - document.querySelector('.mobile-contact').offsetHeight;
+  if (!canPin || stick.offsetHeight > room + 160) {
+    section.classList.remove('pinned');
+    section.style.height = '';
+    cards.forEach((card) => { card.style.transform = ''; });
+    updateRail();
+    return;
+  }
   rail.scrollLeft = 0;
-  section.classList.add('pinned');
-  stepsRun = rail.scrollWidth - rail.clientWidth;
-  stick.style.top = `${header.offsetHeight + (room - stick.offsetHeight) / 2}px`;
-  section.style.height = `${section.offsetHeight + stepsRun}px`;
+  pinnedWidth = window.innerWidth;
+  const width = cards[0].offsetWidth;
+  const rest = (rail.clientWidth - width) / (cards.length - 1);
+  const start = width + (window.innerWidth > 820 ? 23 : 12);
+  const top = header.offsetHeight + Math.max((room - stick.offsetHeight) / 2, 0);
+  const { paddingTop, paddingBottom } = getComputedStyle(section);
+  stick.style.top = `${top}px`;
+  section.style.height = `${stick.offsetHeight + parseFloat(paddingTop) + parseFloat(paddingBottom) + ((start - rest) * (cards.length - 1)) / stepPace}px`;
+  stepsPin = { section, cards, start, rest, from: top - parseFloat(paddingTop) };
   moveSteps();
 }
 function moveSteps() {
-  const section = main.querySelector('.route.pinned');
-  if (!section) return;
-  const stick = section.firstElementChild;
-  const passed = parseFloat(stick.style.top) - section.getBoundingClientRect().top - parseFloat(getComputedStyle(section).paddingTop);
-  const rail = section.querySelector('.reels-rail');
-  rail.style.transform = `translate3d(${-Math.min(Math.max(passed, 0), stepsRun)}px, 0, 0)`;
-  if (passed > 0) rail.classList.add('in');
+  if (!stepsPin) return;
+  const { section, cards, start, rest, from } = stepsPin;
+  const passed = Math.max(from - section.getBoundingClientRect().top, 0) * stepPace;
+  cards.forEach((card, index) => {
+    card.style.transform = `translate3d(${Math.max(index * rest, index * start - passed)}px, 0, 0)`;
+  });
 }
 window.addEventListener('scroll', moveSteps, { passive: true });
-window.addEventListener('resize', pinSteps);
+window.addEventListener('resize', () => {
+  if (stepsPin && window.innerWidth === pinnedWidth && matchMedia('(pointer: coarse)').matches) return;
+  pinSteps();
+});
 document.fonts.ready.then(pinSteps);
 
 function openConsult(button) {

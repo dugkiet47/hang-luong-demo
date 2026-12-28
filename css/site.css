@@ -288,10 +288,24 @@ h3 { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
 .dest-count { display: inline-flex; align-items: center; gap: 5px; position: absolute; z-index: 1; top: 20px; left: 20px; padding: 2px 10px; border: 1px solid #fff; border-radius: 38px; background: #00000080; font-size: .8125rem; font-weight: 600; }
 .dest-count i { font-size: 16px; }
 .dest strong { position: absolute; z-index: 1; left: 20px; bottom: 18px; font-size: 1.25rem; font-weight: 700; }
+.route.pinned { overflow-x: clip; }
 .route.pinned .route-stick { position: sticky; }
-.route.pinned .reels-frame { overflow: hidden; overflow: clip; }
-.route.pinned .reels-rail { overflow: visible; margin-bottom: 0; padding-bottom: 0; scroll-snap-type: none; will-change: transform; }
+.route.pinned .reels-rail { display: grid; gap: 0; margin: 0; padding-inline: 0; padding-bottom: 0; overflow: visible; scroll-snap-type: none; }
+.route.pinned .reels-rail > .step { grid-area: 1 / 1; width: min(672px, max(100% - 500px, min(480px, 100% - 60px))); transition: opacity .6s ease; will-change: transform; }
 .route.pinned .reels-arrow { display: none; }
+@media (max-width: 820px) {
+  .route.pinned .reels-rail > .step { min-height: 0; padding: 18px 18px 136px; }
+  .route.pinned .step-art { width: 108px; right: 18px; bottom: 18px; }
+}
+@media (max-width: 820px) and (max-height: 700px) {
+  .route.pinned .reels-rail { padding-top: 12px; }
+  .route.pinned .reels-rail > .step { padding: 12px 16px 84px; }
+  .route.pinned .step-number { width: 50px; height: 50px; }
+  .route.pinned .step-number b { font-size: 1.75rem; }
+  .route.pinned .step h3 { margin-top: 4px; font-size: 1.25rem; }
+  .route.pinned .step p { margin-top: 6px; font-size: 1rem; }
+  .route.pinned .step-art { width: 72px; bottom: 12px; }
+}
 @media (min-width: 821px) and (max-height: 680px) {
   .step { min-height: 380px !important; padding-bottom: 150px !important; }
   .step-art { width: 136px !important; }
